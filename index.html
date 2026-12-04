@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1915">
+<title>Menu</title>
+<meta name="description" content="Our menu: browse every dish, explore it in 3D and check ingredients and allergens.">
+<link rel="icon" href="assets/logo-default.svg" type="image/svg+xml">
+<link rel="stylesheet" href="menu-app/menu.css?v=8">
+<link rel="modulepreload" href="menu-app/menu.js?v=11">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div class="table-surface" aria-hidden="true"></div>
+<div id="previewBanner" class="preview-banner" hidden></div>
+
+<div class="book" id="book">
+  <div class="book-frame" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+
+  <header class="masthead">
+    <div class="topbar">
+      <div class="lang" role="group" aria-label="Language" id="langSwitch"></div>
+      <span class="table-badge" id="tableBadge" hidden></span>
+      <button class="icon-btn" id="infoBtn" type="button" aria-label="Restaurant information">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>
+      </button>
+    </div>
+    <div class="brand">
+      <img class="brand-logo" id="brandLogo" alt="" width="40" height="40">
+      <h1 class="brand-name" id="brandName">&nbsp;</h1>
+      <div class="brand-tagline"><span></span><em id="brandTagline"></em><span></span></div>
+    </div>
+  </header>
+
+  <nav class="cats" id="cats" aria-label="Menu categories"></nav>
+
+  <div class="toolbar">
+    <button class="tool" id="searchBtn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <span data-i18n="filters"></span><b class="count" id="filterCount" hidden></b>
+    </button>
+    <span class="result-note" id="resultNote" aria-live="polite"></span>
+    <div class="view-toggle" role="group" aria-label="View">
+      <button type="button" id="viewPage" aria-pressed="true" data-i18n-title="view_page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><path d="M9 15h6M10 17.5h4"/><circle cx="12" cy="10" r="3"/></svg>
+      </button>
+      <button type="button" id="viewGallery" aria-pressed="false" data-i18n-title="view_gallery">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <main class="stage" id="stage">
+    <section class="pageview" id="pageview" aria-roledescription="carousel" aria-label="Dish pages">
+      <div class="leaves" id="leaves"></div>
+      <button class="turn prev" id="prevBtn" type="button" aria-label="Previous dish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="turn next" id="nextBtn" type="button" aria-label="Next dish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="pager" id="pager" aria-live="polite"></div>
+    </section>
+    <section class="gallery" id="gallery" hidden></section>
+    <div class="empty" id="empty" hidden><p data-i18n="no_results"></p><button class="btn ghost" type="button" data-clear data-i18n="clear"></button></div>
+    <div class="loading" id="loading"><div class="spinner"></div><p data-i18n="menu_loading">Opening the menu…</p></div>
+  </main>
+
+  <footer class="colophon">
+    <p id="disclaimer"></p>
+  </footer>
+</div>
+
+<!-- Dish detail -->
+<div class="modal" id="dishModal" role="dialog" aria-modal="true" aria-labelledby="dName" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <article class="modal-card">
+    <div class="viewer" id="viewer">
+      <div class="viewer-host" id="viewerHost"></div>
+      <div class="photo-stage" id="photoStage"><img id="photoImg" alt=""></div>
+      <span class="viewer-badge" id="viewerBadge"></span>
+      <div class="viewer-loading" id="viewerLoading" hidden><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="track"/><circle cx="18" cy="18" r="15" class="bar" id="loadBar"/></svg><span data-i18n="loading3d"></span></div>
+      <div class="viewer-hint" id="viewerHint" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 27V12a3 3 0 016 0v11l7.5 1.6a3.5 3.5 0 012.7 4l-1.4 8.4A5 5 0 0130 41H22a5 5 0 01-4-2l-6.2-8.3a2.6 2.6 0 014-3.2z"/><path d="M8 14c3-4 7-6 12-6M40 14c-3-4-7-6-12-6" class="arc"/></svg>
+        <span><b data-i18n="hint_drag"></b><small data-i18n="hint_pinch"></small></span>
+      </div>
+      <p class="viewer-note" id="viewerNote" hidden></p>
+      <div class="viewer-controls" id="viewerControls">
+        <button type="button" data-act="zoom-out" data-i18n-title="zoom_out"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M16 16l4.5 4.5"/></svg></button>
+        <button type="button" data-act="zoom-in" data-i18n-title="zoom_in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M11 8v6M16 16l4.5 4.5"/></svg></button>
+        <button type="button" data-act="reset" data-i18n-title="reset"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 102.2-5.3M4.5 4.5v3.7h3.7"/></svg></button>
+        <button type="button" data-act="spin" data-i18n-title="autorotate" aria-pressed="true" id="spinBtn"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="3.5"/><path d="M16 6.5l2.5 2-2.8 1.6"/><path d="M12 4v16" stroke-dasharray="2 2.4"/></svg></button>
+        <button type="button" data-act="expand" data-i18n-title="expand" id="expandBtn"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <button class="modal-close" type="button" data-close data-i18n-title="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="dish-nav prev" type="button" id="mPrev" data-i18n-title="prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="dish-nav next" type="button" id="mNext" data-i18n-title="next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="detail" id="detail">
+      <p class="detail-cat" id="dCat"></p>
+      <h2 class="detail-name" id="dName"></h2>
+      <p class="detail-short" id="dShort"></p>
+      <div class="detail-price-row"><span class="detail-price" id="dPrice"></span><span class="tags" id="dTags"></span></div>
+      <p class="detail-unavailable" id="dUnavailable" hidden></p>
+      <p class="detail-desc" id="dDesc"></p>
+      <dl class="facts" id="dFacts"></dl>
+      <div class="allergen-box" id="dAllergens"></div>
+    </div>
+  </article>
+</div>
+
+<!-- Search & filters -->
+<div class="sheet" id="filterSheet" role="dialog" aria-modal="true" aria-labelledby="filterTitle" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet-card">
+    <div class="sheet-head"><h3 id="filterTitle" data-i18n="filters"></h3><button class="icon-btn" type="button" data-close data-i18n-title="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="searchInput" type="search" autocomplete="off" enterkeyhint="search"></label>
+    <h4 data-i18n="diet"></h4>
+    <div class="chips" id="dietChips"></div>
+    <label class="switch-row"><input type="checkbox" id="availOnly"><span data-i18n="available_only"></span></label>
+    <h4 data-i18n="exclude_allergens"></h4>
+    <div class="chips small" id="allergenChips"></div>
+    <div class="sheet-actions"><button class="btn ghost" type="button" data-clear data-i18n="clear"></button><button class="btn" type="button" data-close id="showResults"></button></div>
+  </div>
+</div>
+
+<!-- Restaurant info -->
+<div class="sheet" id="infoSheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet-card info-card">
+    <div class="sheet-head"><h3 id="infoTitle"></h3><button class="icon-btn" type="button" data-close data-i18n-title="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="infoBody"></div>
+  </div>
+</div>
+
+<noscript><p style="padding:24px;color:#fff">Please enable JavaScript to view the menu.</p></noscript>
+<script type="module" src="menu-app/menu.js?v=11"></script>
+</body>
+</html>
