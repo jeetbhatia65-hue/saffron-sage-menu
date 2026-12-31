@@ -126,7 +126,7 @@ function clearFilters() { S.q = ''; S.diet.clear(); S.excl.clear(); S.availOnly 
 
 // ---------- page view ----------
 // [left %, top %, width %] around the plate, kept clear of the 3D badge and the page arrows.
-const SLOTS = [[-4, 7, 16], [81, 16, 15], [86, 67, 14], [-4, 67, 15], [44, -6, 12], [68, 87, 12.5], [15, 86, 11.5]];
+const SLOTS = [[-4, 7, 16], [81, 16, 15], [86, 67, 14], [-4, 67, 15], [44, -6, 12], [74, 83, 12], [12, 84, 11]];
 // Ingredients that have a second picture, so two pieces on one page are never identical.
 const GARNISH_ALT = new Set(['coffee', 'garlic', 'lemon', 'mint', 'parmesan', 'parsley', 'peppercorn', 'rosemary', 'sesame']);
 // Natural size of each ingredient next to the others (1 = a basil leaf).
