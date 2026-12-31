@@ -1,5 +1,5 @@
 // Customer menu app: page-turn presentation, gallery, search/filters, dish detail with 3D viewer.
-import { UI, ALLERGENS } from './i18n.js?v=3';
+import { UI, ALLERGENS } from './i18n.js?v=4';
 import { LivingPhoto } from './living-photo.js?v=1';
 import { loadFonts } from '../assets/fonts.js';
 
@@ -125,13 +125,20 @@ function updateCounts() {
 function clearFilters() { S.q = ''; S.diet.clear(); S.excl.clear(); S.availOnly = false; renderFilterUI(); renderView(true); saveState(); }
 
 // ---------- page view ----------
-const SLOTS = [[-3, 10, 13], [83, 4, 12], [89, 50, 11], [-5, 58, 12], [46, -3, 9], [74, 83, 10], [12, 84, 9]];
+// [left %, top %, width %] around the plate, kept clear of the 3D badge and the page arrows.
+const SLOTS = [[-4, 7, 16], [81, 16, 15], [86, 67, 14], [-4, 67, 15], [44, -6, 12], [68, 87, 12.5], [15, 86, 11.5]];
+// Ingredients that have a second picture, so two pieces on one page are never identical.
+const GARNISH_ALT = new Set(['coffee', 'garlic', 'lemon', 'mint', 'parmesan', 'parsley', 'peppercorn', 'rosemary', 'sesame']);
+// Natural size of each ingredient next to the others (1 = a basil leaf).
+const GARNISH_SIZE = { rosemary: 1.55, chili: 1.35, garlic: 1.2, lemon: 1.2, mint: 1.2, parsley: 1.3, coriander: 1.15, tomato: 1.15, parmesan: 1.1, sesame: 0.95, coffee: 0.9, peppercorn: 0.85 };
 function garnishHTML(d) {
   if (!d.garnish.length) return '';
-  const R = rand(hash(d.slug)); const n = Math.min(SLOTS.length, 4 + d.garnish.length);
+  const R = rand(hash(d.slug)); const n = Math.min(SLOTS.length, 4 + d.garnish.length); const seen = {};
   return SLOTS.slice(0, n).map(([x, y, s], i) => {
     const g = d.garnish[i % d.garnish.length]; const r = Math.round(R() * 300 - 150);
-    return `<span class="garnish" style="left:${x}%;top:${y}%;--s:${s * (0.85 + R() * 0.3)}%;--i:${i};--fx:${(50 - x) * 3}%;--fy:${(50 - y) * 3}%"><img src="assets/garnish/${esc(g)}.webp?v=5" alt="" loading="lazy" style="--r:${r}deg;--dur:${5 + R() * 4}s;--delay:${-R() * 5}s"></span>`;
+    seen[g] = (seen[g] || 0) + 1; const file = GARNISH_ALT.has(g) && seen[g] % 2 === 0 ? `${g}-2` : g;
+    const size = s * (0.85 + R() * 0.3) * (GARNISH_SIZE[g] || 1);
+    return `<span class="garnish" style="left:${x}%;top:${y}%;--s:${size.toFixed(2)}%;--i:${i};--fx:${(50 - x) * 3}%;--fy:${(50 - y) * 3}%"><img src="assets/garnish/${esc(file)}.webp?v=6" alt="" loading="lazy" style="--r:${r}deg;--dur:${5 + R() * 4}s;--delay:${-R() * 5}s"></span>`;
   }).join('');
 }
 function tagsHTML(d, full = false) {
@@ -269,7 +276,7 @@ function renderDetail(d) {
 async function showMedia(d) {
   clearTimeout(viewerDisposeTimer);
   const badge = $('#viewerBadge'), host = $('#viewerHost'), photo = $('#photoStage'), note = $('#viewerNote');
-  const canWebGL = await import('./viewer.js').then((m) => { viewerMod = m; return m.webglAvailable(); }).catch(() => false);
+  const canWebGL = await import('./viewer.js?v=2').then((m) => { viewerMod = m; return m.webglAvailable(); }).catch(() => false);
   const use3d = !!(d.model && canWebGL);
   $('#spinBtn').hidden = !use3d; note.hidden = true;
   if (!use3d) {
@@ -365,6 +372,7 @@ function renderInfo() {
   const soc = Object.entries(s.social || {}).filter(([, v]) => /^https?:\/\//.test(v));
   if (soc.length) rows.push([t('follow'), `<span class="social">${soc.map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(k[0].toUpperCase() + k.slice(1))}</a>`).join('')}</span>`]);
   if (S.table) rows.push([t('table'), esc(S.table)]);
+  rows.push([t('credits'), `<a href="credits.html">${esc(t('credits_link'))}</a>`]);
   $('#infoBody').innerHTML = `<dl>${rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 }
 

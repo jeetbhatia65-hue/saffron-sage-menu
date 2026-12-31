@@ -16,7 +16,7 @@ export const UI = {
     loading3d: 'Loading 3D model…', no3d: 'Drag to tilt the photo · pinch or scroll to zoom', webgl_off: '3D is not supported on this device, so a photo is shown instead.',
     hours: 'Opening hours', address: 'Address', contact: 'Contact', follow: 'Follow us', language: 'Language', preview_banner: 'Preview of unpublished changes',
     featured: "Chef's signature", menu_loading: 'Opening the menu…', menu_error: 'The menu could not be loaded. Please check your connection and try again.', retry: 'Try again',
-    swipe_hint: 'Swipe to turn the page',
+    swipe_hint: 'Swipe to turn the page', credits: 'Food images', credits_link: '3D scan credits and licences',
   },
   de: {
     all: 'Alle', search: 'Gerichte suchen…', filters: 'Filter', view_page: 'Menüseiten', view_gallery: 'Galerie',
@@ -34,7 +34,7 @@ export const UI = {
     loading3d: '3D-Modell wird geladen…', no3d: 'Ziehen zum Neigen · zusammenziehen oder scrollen zum Zoomen', webgl_off: '3D wird auf diesem Gerät nicht unterstützt, daher wird ein Foto gezeigt.',
     hours: 'Öffnungszeiten', address: 'Adresse', contact: 'Kontakt', follow: 'Folgen Sie uns', language: 'Sprache', preview_banner: 'Vorschau unveröffentlichter Änderungen',
     featured: 'Signature des Küchenchefs', menu_loading: 'Speisekarte wird geöffnet…', menu_error: 'Die Speisekarte konnte nicht geladen werden. Bitte Verbindung prüfen und erneut versuchen.', retry: 'Erneut versuchen',
-    swipe_hint: 'Wischen zum Umblättern',
+    swipe_hint: 'Wischen zum Umblättern', credits: 'Speisenbilder', credits_link: '3D-Scans: Nachweise und Lizenzen',
   },
 };
 export const ALLERGENS = {

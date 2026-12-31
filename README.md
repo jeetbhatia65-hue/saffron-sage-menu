@@ -9,5 +9,10 @@ This is a static demo of the guest menu. The full app (Node.js server, admin pan
 
 - `index.html`, `menu-app/` — guest menu
 - `api/menu.json` — the published menu exported from the admin database
-- `uploads/` — dish photos (WebP) and 3D models (GLB)
-- `vendor/three/` — Three.js (MIT licence)
+- `uploads/` — dish pictures (WebP) and 3D models (GLB, meshopt + WebP textures)
+- `assets/garnish/` — floating ingredients (WebP)
+- `assets/env/studio.hdr` — photo-studio light for the 3D view (Poly Haven, CC0)
+- `credits.html` — makers and licences of the food scans (linked from the info button)
+- `vendor/three/` — Three.js and the meshoptimizer decoder (MIT licence)
+
+The dishes and ingredients were rebuilt from real food scans and leaf, bread and wood textures, rendered in Blender and baked into light 3D files. The version before this change is kept in the branch `before-realistic-update`.
